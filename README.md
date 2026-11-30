@@ -1,8 +1,8 @@
 # gas-el-volcan-backend
 
-# 🔥 Gas El Volcán - Backend
+#  Gas El Volcán - Backend
 
-## 📋 Descripción del proyecto
+## Descripción del proyecto
 
 Gas El Volcán es un sistema web orientado a la gestión
 y distribución de gas licuado de petróleo (GLP).
@@ -15,7 +15,7 @@ mediante una API REST.
 El proyecto fue desarrollado en el contexto de la
 asignatura Desarrollo Fullstack II de Duoc UC.
 
-## 🎯 Objetivos del proyecto
+##  Objetivos del proyecto
 
 - Digitalizar los procesos de gestión de la empresa.
 - Facilitar la administración de productos y pedidos.
@@ -39,7 +39,7 @@ asignatura Desarrollo Fullstack II de Duoc UC.
 | Swagger / OpenAPI | Documentación de APIs |
 | Git y GitHub | Control de versiones |
 
-## 🏗️ Arquitectura del sistema
+##  Arquitectura del sistema
 
 El sistema utiliza una arquitectura cliente-servidor,
 separando el frontend, el backend y la base de datos.
@@ -56,7 +56,7 @@ Backend - Spring Boot
 Base de datos MySQL
 ```
 
-## 📁 Estructura del proyecto
+##  Estructura del proyecto
 
 ```text
 gas-el-volcan-backend/
@@ -84,7 +84,7 @@ Para ejecutar el proyecto se necesita:
 - Visual Studio Code o IntelliJ IDEA.
 - Maven o Maven Wrapper.
 
-## 🚀 Instalación y ejecución
+##  Instalación y ejecución
 
 ### 1. Clonar el repositorio
 
@@ -147,7 +147,7 @@ El servidor estará disponible en:
 
 http://localhost:8080
 
-## 🗄️ Configuración de la base de datos
+##  Configuración de la base de datos
 
 | Parámetro | Valor |
 |---|---|
@@ -188,7 +188,7 @@ Documentación OpenAPI:
 
 http://localhost:8080/v3/api-docs
 
-## 🔐 Seguridad
+##  Seguridad
 
 El backend incorpora tecnologías de seguridad para
 la protección de los recursos del sistema:
@@ -199,7 +199,7 @@ la protección de los recursos del sistema:
 - Validación de datos.
 - Variables de entorno para información confidencial.
 
-## 🧪 Pruebas
+##  Pruebas
 
 Para ejecutar las pruebas del proyecto en Windows:
 
@@ -207,7 +207,7 @@ Para ejecutar las pruebas del proyecto en Windows:
 .\mvnw.cmd test
 ```
 
-## 🔄 Integración con el frontend
+##  Integración con el frontend
 
 El backend proporciona servicios REST para la
 comunicación con la interfaz web del sistema.
@@ -221,7 +221,7 @@ http://localhost:8080
 La integración permite enviar y recibir información
 mediante solicitudes HTTP en formato JSON.
 
-## 🎓 Información académica
+##  Información académica
 
 - Institución: Duoc UC.
 - Carrera: Ingeniería en Informática.
@@ -230,11 +230,11 @@ mediante solicitudes HTTP en formato JSON.
 - Proyecto: Gas El Volcán.
 - Año: 2026.
 
-## 👨‍💻 Desarrollador
+##  Desarrollador
 
 - GitHub: [StatiX5893](https://github.com/StatiX5893)
 
-## 📌 Estado del proyecto
+##  Estado del proyecto
 
 En desarrollo académico.
 
