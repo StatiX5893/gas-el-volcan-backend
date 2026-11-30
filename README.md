@@ -1,5 +1,3 @@
-# gas-el-volcan-backend
-
 #  Gas El Volcán - Backend
 
 ## Descripción del proyecto
