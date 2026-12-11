@@ -1,5 +1,7 @@
 package cl.gaselvolcan.backend.producto;
 
+import cl.gaselvolcan.backend.categoria.Categoria;
+import cl.gaselvolcan.backend.categoria.CategoriaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,8 +16,11 @@ public class ProductoService {
 
     private final ProductoRepository repository;
 
-    public ProductoService(ProductoRepository repository) {
+    private final CategoriaRepository categorias;
+
+    public ProductoService(ProductoRepository repository, CategoriaRepository categorias) {
         this.repository = repository;
+        this.categorias = categorias;
     }
 
     @Transactional(readOnly = true)
@@ -31,28 +36,34 @@ public class ProductoService {
                         HttpStatus.NOT_FOUND, "Producto no encontrado"));
     }
 
-    public Producto crear(Producto producto) {
-        if (producto.getCodigo() == null || producto.getCodigo().isBlank()) {
-            producto.setCodigo(generarCodigo(producto.getCategoria()));
-        }
-
-        producto.setActivo(true);
+    public Producto crear(ProductoRequest datos) {
+        Producto producto = new Producto();
+        producto.setCodigo(datos.codigo() == null || datos.codigo().isBlank()
+                ? generarCodigo(datos.categoria())
+                : datos.codigo().trim());
+        copiar(datos, producto);
         return repository.save(producto);
     }
 
-    public Producto actualizar(Long id, Producto cambios) {
+    public Producto actualizar(Long id, ProductoRequest datos) {
         Producto actual = buscar(id);
+        copiar(datos, actual);
+        return actual;
+    }
 
-        actual.setNombre(cambios.getNombre());
-        actual.setCategoria(cambios.getCategoria());
-        actual.setDescripcion(cambios.getDescripcion());
-        actual.setPrecio(cambios.getPrecio());
-        actual.setPrecioComercial(cambios.getPrecioComercial());
-        actual.setDescuento(cambios.getDescuento());
-        actual.setStock(cambios.getStock());
-        actual.setImagen(cambios.getImagen());
+    private void copiar(ProductoRequest datos, Producto producto) {
+        String nombreCategoria = datos.categoria().trim();
+        Categoria categoria = categorias.findByNombreIgnoreCase(nombreCategoria)
+                .orElseGet(() -> categorias.save(new Categoria(nombreCategoria)));
 
-        return repository.save(actual);
+        producto.setNombre(datos.nombre().trim());
+        producto.setCategoria(categoria);
+        producto.setDescripcion(datos.descripcion());
+        producto.setPrecio(datos.precio());
+        producto.setPrecioComercial(datos.precioComercial());
+        producto.setDescuento(datos.descuento() == null ? 0 : datos.descuento());
+        producto.setStock(datos.stock());
+        producto.setImagen(datos.imagen());
     }
 
     public void eliminar(Long id) {
