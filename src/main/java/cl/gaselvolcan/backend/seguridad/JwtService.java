@@ -26,7 +26,7 @@ public class JwtService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("gas-el-volcan")
                 .issuedAt(ahora)
-                .expiresAt(ahora.plusSeconds(3600))
+                .expiresAt(ahora.plusSeconds(900))
                 .subject(usuario.getCorreo())
                 .claim("roles", List.of("ROLE_" + usuario.getRol().name()))
                 .build();
