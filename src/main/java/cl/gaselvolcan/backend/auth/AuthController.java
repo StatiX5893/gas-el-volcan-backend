@@ -46,6 +46,20 @@ public class AuthController {
                 solicitud.clave());
     }
 
+    @PostMapping("/refresh")
+    public AuthService.RespuestaAuth renovar(@Valid @RequestBody RefreshRequest solicitud) {
+        return authService.renovar(solicitud.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cerrarSesion(@Valid @RequestBody RefreshRequest solicitud) {
+        authService.cerrarSesion(solicitud.refreshToken());
+    }
+
+    public record RefreshRequest(@NotBlank String refreshToken) {
+    }
+
     public record RegistroRequest(
             @NotBlank @Size(max = 12) String run,
             @NotBlank @Size(max = 80) String nombre,

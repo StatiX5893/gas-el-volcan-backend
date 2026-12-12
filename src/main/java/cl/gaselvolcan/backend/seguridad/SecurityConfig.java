@@ -47,6 +47,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/productos/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/categorias").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/pedidos").permitAll()
+                .requestMatchers(HttpMethod.PUT, "/api/v1/pedidos/*/repartidor").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/pedidos/*/estado").hasRole("REPARTIDOR")
+                .requestMatchers("/api/v1/usuarios/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth ->

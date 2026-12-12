@@ -1,5 +1,7 @@
 package cl.gaselvolcan.backend.seguridad;
 
+import cl.gaselvolcan.backend.usuario.ValidadorDireccion;
+import org.springframework.transaction.annotation.Transactional;
 import cl.gaselvolcan.backend.usuario.Rol;
 import cl.gaselvolcan.backend.usuario.Usuario;
 import cl.gaselvolcan.backend.usuario.UsuarioRepository;
@@ -10,30 +12,24 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.Map;
-import java.util.Set;
 
 @Service
+@Transactional
 public class AuthService {
-
-    private static final Map<String, Set<String>> COMUNAS_POR_REGION = Map.of(
-            "Ñuble", Set.of(
-                    "Chillán", "Chillán Viejo", "Bulnes", "Quillón",
-                    "El Carmen", "Pinto", "San Ignacio"),
-            "Biobío", Set.of("Los Ángeles", "Concepción"),
-            "La Araucanía", Set.of("Temuco")
-    );
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService) {
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService) {
+        this.refreshTokenService = refreshTokenService;
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -67,7 +63,7 @@ public class AuthService {
                     HttpStatus.CONFLICT, "Ese RUN ya está registrado.");
         }
 
-        validarDireccion(region, comuna, calle, numero, departamento, referencia);
+        ValidadorDireccion.validar(region, comuna, calle, numero, departamento, referencia);
 
         Usuario usuario = new Usuario();
         usuario.setRun(runNormalizado);
@@ -103,48 +99,12 @@ public class AuthService {
         return crearRespuesta(usuario);
     }
 
-    private void validarDireccion(
-            String region,
-            String comuna,
-            String calle,
-            String numero,
-            String departamento,
-            String referencia) {
+    public RespuestaAuth renovar(String refreshToken) {
+        return crearRespuesta(refreshTokenService.consumir(refreshToken));
+    }
 
-        String regionLimpia = region.trim();
-        String comunaLimpia = comuna.trim();
-        String calleLimpia = calle.trim();
-        String numeroLimpio = numero.trim();
-        String departamentoLimpio = departamento == null ? "" : departamento.trim();
-        String referenciaLimpia = referencia == null ? "" : referencia.trim();
-
-        if (!COMUNAS_POR_REGION
-                .getOrDefault(regionLimpia, Set.of())
-                .contains(comunaLimpia)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Selecciona una región y comuna válidas para el despacho.");
-        }
-
-        if (calleLimpia.length() < 3 || calleLimpia.length() > 120) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "La calle debe tener entre 3 y 120 caracteres.");
-        }
-
-        if (!numeroLimpio.matches("^\\d+[A-Za-z0-9/-]*$")
-                || numeroLimpio.length() > 15) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Ingresa un número de domicilio válido.");
-        }
-
-        if (departamentoLimpio.length() > 40
-                || referenciaLimpia.length() > 120) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "El departamento o la referencia superan el máximo permitido.");
-        }
+    public void cerrarSesion(String refreshToken) {
+        refreshTokenService.revocar(refreshToken);
     }
 
     private String textoOpcional(String valor) {
@@ -157,19 +117,35 @@ public class AuthService {
     private RespuestaAuth crearRespuesta(Usuario usuario) {
         return new RespuestaAuth(
                 jwtService.generarToken(usuario),
+                refreshTokenService.crear(usuario),
                 usuario.getId(),
                 usuario.getRun(),
                 usuario.getNombre(),
+                usuario.getApellidoPaterno(),
                 usuario.getCorreo(),
-                usuario.getRol().name());
+                usuario.getRol().name(),
+                usuario.getRegion(),
+                usuario.getComuna(),
+                usuario.getCalle(),
+                usuario.getNumero(),
+                usuario.getDepartamento(),
+                usuario.getReferencia());
     }
 
     public record RespuestaAuth(
             String token,
+            String refreshToken,
             Long usuarioId,
             String run,
             String nombre,
+            String apellidoPaterno,
             String correo,
-            String rol) {
+            String rol,
+            String region,
+            String comuna,
+            String calle,
+            String numero,
+            String departamento,
+            String referencia) {
     }
 }
