@@ -1,5 +1,10 @@
 #  Gas El Volcán - Backend
 
+## Evaluación Final Transversal
+
+- [Presentación final con evidencias](./Gas_El_Volcan_Presentacion_EFT_con_Evidencias.pptx)
+- [Especificación de requisitos del sistema, revisión 4.0 EFT](./ERS_Gas_El_Volcan_Revision_4_0_EFT.docx)
+
 ## Descripción del proyecto
 
 Gas El Volcán es un sistema web orientado a la gestión
@@ -117,8 +122,15 @@ FLUSH PRIVILEGES;
 Desde PowerShell en Windows:
 
 ```powershell
-$env:DB_PASSWORD="TU_CONTRASEÑA"
-$env:JWT_SECRET="TU_CLAVE_SECRETA_SEGURA"
+$env:SPRING_DATASOURCE_USERNAME = 'gasapp'
+$clave = Read-Host 'Contraseña de MySQL' -AsSecureString
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:JWT_SECRET = [Convert]::ToBase64String($bytes)
 ```
 
 La clave JWT debe cumplir los requisitos de longitud
@@ -144,6 +156,16 @@ En Linux o macOS:
 El servidor estará disponible en:
 
 http://localhost:8080
+
+
+### Arranque conjunto en Windows
+
+1. Inicia MySQL y verifica que exista la base `gas_el_volcan`. Configura una cuenta local de MySQL con permisos sobre ese esquema.
+2. Abre PowerShell en la carpeta interna del backend que contiene `pom.xml` y `mvnw.cmd`. Configura las variables con el ejemplo anterior y ejecuta el comando de inicio.
+3. Espera el mensaje de arranque en el puerto **8080** y verifica que responda el [catálogo de la API](http://localhost:8080/api/v1/productos).
+4. En otra terminal, inicia Vite siguiendo el [README del frontend](https://github.com/StatiX5893/gas-el-volcan-frontend/blob/main/README.md).
+
+Si reutilizas una base con la columna de categoría anterior, respáldala y revisa `migracion_categorias.sql`. Si Hibernate ya creó `categoria_id` en un arranque anterior, revisa las columnas actuales antes de aplicar el script. Los productos existentes deben apuntar a categorías válidas.
 
 ##  Configuración de la base de datos
 
@@ -219,12 +241,40 @@ http://localhost:8080
 La integración permite enviar y recibir información
 mediante solicitudes HTTP en formato JSON.
 
+## Verificación realizada para la transversal
+
+### Pruebas unitarias del frontend
+
+Jasmine y Karma ejecutaron **35 pruebas con Microsoft Edge Headless**. Todas pasaron. El reporte de Istanbul se generó en `coverage/index.html`.
+
+| Métrica | Cobertura |
+| --- | ---: |
+| Sentencias | 75,19 % |
+| Ramas | 61,53 % |
+| Funciones | 72,56 % |
+| Líneas | 76,75 % |
+
+### API REST con Swagger
+
+1. Abrir [Swagger UI](http://localhost:8080/swagger-ui/index.html). La consulta pública `GET /api/v1/productos` devolvió **HTTP 200** y el catálogo en JSON.
+2. Iniciar sesión con una cuenta Administrador en `POST /api/v1/auth/login`. Copiar el campo `token` y pegarlo en **Authorize**, dentro de `bearerAuth`.
+3. Para actualizar, ejecutar `PUT /api/v1/productos/{id}` con los datos completos del producto. La actualización autenticada en `PUT /api/v1/productos/1` devolvió **HTTP 200**.
+
+### Recorrido de compra y reparto
+
+1. Entrar como Cliente, añadir un producto con stock y completar la compra con **Efectivo al recibir**.
+2. Guardar el número que aparece en el comprobante. Desde **Administración → Pedidos**, asignar el pedido a una cuenta Repartidor.
+3. Iniciar sesión como Repartidor y avanzar el pedido por **En preparación**, **En camino** y **Entregado**.
+4. Volver a entrar como Cliente y verificar el mismo pedido en **Mis pedidos**.
+
+La prueba siguió el pedido **PED-000001**, por un cilindro GLP de 5 kg de **$6.500**. El pedido se registró como pendiente y el cliente comprobó el estado **Entregado** después de la actualización del repartidor.
+
 ##  Información académica
 
 - Institución: Duoc UC.
 - Carrera: Ingeniería en Informática.
 - Asignatura: Desarrollo Fullstack II.
-- Evaluación: Evaluación Parcial 3.
+- Evaluación: Evaluación Parcial 3 y Evaluación Final Transversal.
 - Proyecto: Gas El Volcán.
 - Año: 2026.
 
